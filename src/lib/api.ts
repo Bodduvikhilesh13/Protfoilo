@@ -21,14 +21,36 @@ export function isSafeHref(url?: string | null): boolean {
   }
 }
 
-export function getDownloadUrl(url: string, fileName?: string): string {
+const APP_BASE = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+
+export function resolveAssetUrl(url?: string | null): string {
   if (!url) return '';
-  if (url.startsWith('/api/files/')) {
-    const sep = url.includes('?') ? '&' : '?';
-    const nameParam = fileName ? `&name=${encodeURIComponent(fileName)}` : '';
-    return `${url}${sep}download=1${nameParam}`;
+  if (url.startsWith('/src/assets/') || url.startsWith('/api/files/')) {
+    return `${APP_BASE}${url.slice(1)}`;
   }
   return url;
+}
+
+export function toStoredAssetUrl(url?: string | null): string {
+  if (!url) return '';
+  if (APP_BASE !== '/' && url.startsWith(APP_BASE)) {
+    const stripped = `/${url.slice(APP_BASE.length)}`;
+    if (stripped.startsWith('/src/assets/') || stripped.startsWith('/api/files/')) {
+      return stripped;
+    }
+  }
+  return url;
+}
+
+export function getDownloadUrl(url: string, fileName?: string): string {
+  if (!url) return '';
+  const resolved = resolveAssetUrl(url);
+  if (url.startsWith('/api/files/') || resolved.includes('/api/files/')) {
+    const sep = resolved.includes('?') ? '&' : '?';
+    const nameParam = fileName ? `&name=${encodeURIComponent(fileName)}` : '';
+    return `${resolved}${sep}download=1${nameParam}`;
+  }
+  return resolved;
 }
 
 const DIRECT_IMAGE_TYPES = new Set([

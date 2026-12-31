@@ -3,7 +3,7 @@ import { ArrowDownRight, Download, Github, Linkedin } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { HERO_BACKDROP_DEFAULT } from '../data/defaultPortfolio';
-import { getDownloadUrl, isSafeHref } from '../lib/api';
+import { getDownloadUrl, isSafeHref, resolveAssetUrl } from '../lib/api';
 import { MagneticButton } from './MagneticButton';
 import { NeuralCanvas } from './NeuralCanvas';
 
@@ -97,7 +97,7 @@ export function HeroSection() {
       {!bgError && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src={profile.heroBackgroundUrl || HERO_BACKDROP_DEFAULT}
+            src={resolveAssetUrl(profile.heroBackgroundUrl || HERO_BACKDROP_DEFAULT)}
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setBgError(true)}

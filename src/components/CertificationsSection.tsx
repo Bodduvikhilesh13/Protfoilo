@@ -3,7 +3,7 @@ import { Award, Download, ExternalLink, Eye, FileText, Plus } from 'lucide-react
 import { useMemo, useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { CERT_STUDIO_BACKDROP } from '../data/defaultPortfolio';
-import { getDownloadUrl, isSafeHref } from '../lib/api';
+import { getDownloadUrl, isSafeHref, resolveAssetUrl } from '../lib/api';
 import { MagneticButton } from './MagneticButton';
 import { TiltStage } from './TiltStage';
 
@@ -151,7 +151,7 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
                     ) : (
                       <div className="relative w-full h-full flex flex-col justify-between p-6">
                         <img
-                          src={CERT_STUDIO_BACKDROP}
+                          src={resolveAssetUrl(CERT_STUDIO_BACKDROP)}
                           alt=""
                           aria-hidden="true"
                           referrerPolicy="no-referrer"

@@ -44,10 +44,15 @@ function NotFoundView() {
 
 function PortfolioShell() {
   const [previewDoc, setPreviewDoc] = useState<PreviewDoc | null>(null);
+  const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+  const trimmedBase = baseUrl.replace(/\/$/, '') || '/';
+  const pathname = typeof window === 'undefined' ? '/' : window.location.pathname;
   const isRootPath =
-    typeof window === 'undefined' ||
-    window.location.pathname === '/' ||
-    window.location.pathname === '/index.html';
+    pathname === '/' ||
+    pathname === '/index.html' ||
+    pathname === baseUrl ||
+    pathname === trimmedBase ||
+    pathname === `${baseUrl}index.html`;
 
   if (!isRootPath) {
     return <NotFoundView />;

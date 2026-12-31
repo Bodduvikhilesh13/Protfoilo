@@ -13,6 +13,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
+import { resolveAssetUrl, toStoredAssetUrl } from './api';
 import { DEFAULT_PORTFOLIO } from '../data/defaultPortfolio';
 import type {
   CertificationItem,
@@ -40,7 +41,7 @@ function clampStr(value: string | undefined, max: number): string {
 }
 
 function clampUrl(value: string | undefined, max = 500): string {
-  const trimmed = String(value ?? '').trim().slice(0, max);
+  const trimmed = toStoredAssetUrl(String(value ?? '').trim()).slice(0, max);
   if (!trimmed) return '';
   if (trimmed.startsWith('/') || trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
     return trimmed;
@@ -197,8 +198,47 @@ export async function fetchPortfolioData(): Promise<{ data: PortfolioData; seede
     console.warn('Could not load remote media.', err);
   }
 
+  const resolvedProfile: ProfileData = {
+    ...profile,
+    profilePhotoUrl: resolveAssetUrl(profile.profilePhotoUrl),
+    heroBackgroundUrl: resolveAssetUrl(profile.heroBackgroundUrl),
+    resumeUrl: resolveAssetUrl(profile.resumeUrl),
+  };
+
+  const resolvedExperiences = experiences.map((exp) => ({
+    ...exp,
+    certificateUrl: resolveAssetUrl(exp.certificateUrl),
+  }));
+
+  const resolvedProjects = projects.map((proj) => ({
+    ...proj,
+    coverImageUrl: resolveAssetUrl(proj.coverImageUrl),
+    architectureDiagramUrl: resolveAssetUrl(proj.architectureDiagramUrl),
+    demoVideoUrl: resolveAssetUrl(proj.demoVideoUrl),
+    screenshots: Array.isArray(proj.screenshots)
+      ? proj.screenshots.map((s) => resolveAssetUrl(s))
+      : [],
+  }));
+
+  const resolvedCertifications = certifications.map((cert) => ({
+    ...cert,
+    certificateUrl: resolveAssetUrl(cert.certificateUrl),
+  }));
+
+  const resolvedMedia = media.map((asset) => ({
+    ...asset,
+    url: resolveAssetUrl(asset.url),
+  }));
+
   return {
-    data: { profile, experiences, projects, certifications, skills, media },
+    data: {
+      profile: resolvedProfile,
+      experiences: resolvedExperiences,
+      projects: resolvedProjects,
+      certifications: resolvedCertifications,
+      skills,
+      media: resolvedMedia,
+    },
     seeded: hasRemoteProfile,
   };
 }
