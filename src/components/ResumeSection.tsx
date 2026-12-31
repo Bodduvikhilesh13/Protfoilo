@@ -1,12 +1,12 @@
 import { motion } from 'framer-motion';
-import { Download, ExternalLink, FileText, Upload } from 'lucide-react';
+import { Download, ExternalLink, FileText } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { getDownloadUrl, isSafeHref } from '../lib/api';
 import { MagneticButton } from './MagneticButton';
 import { PdfCanvasViewer } from './PdfCanvasViewer';
 
 export function ResumeSection() {
-  const { portfolio, openAdminModal } = usePortfolio();
+  const { portfolio } = usePortfolio();
   const { profile } = portfolio;
   const hasResume = isSafeHref(profile.resumeUrl);
 
@@ -33,7 +33,7 @@ export function ResumeSection() {
                 Latest Resume.
               </h2>
               <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-slate-600 dark:text-[#9AA3B5]">
-                Replacing the PDF in the Admin manager automatically updates this viewer and the Hero download button.
+                View the latest curriculum vitae online or download a copy as a PDF document.
               </p>
             </div>
 
@@ -88,28 +88,17 @@ export function ResumeSection() {
                 </MagneticButton>
               )}
 
-              <div className="flex flex-wrap items-center gap-3">
-                {hasResume && (
-                  <a
-                    href={profile.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-slate-900/15 dark:border-white/15 text-xs font-mono uppercase tracking-wider hover:border-[#2563EB]"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Fullscreen</span>
-                  </a>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => openAdminModal('resume')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-slate-900/15 dark:border-white/15 text-xs font-mono uppercase tracking-wider hover:border-[#2563EB] cursor-pointer"
+              {hasResume && (
+                <a
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-slate-900/15 dark:border-white/15 text-xs font-mono uppercase tracking-wider hover:border-[#2563EB]"
                 >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>{hasResume ? 'Replace PDF' : 'Upload PDF'}</span>
-                </button>
-              </div>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Fullscreen</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -135,19 +124,11 @@ export function ResumeSection() {
                     <FileText className="w-6 h-6 text-[#2563EB] dark:text-[#60A5FA]" />
                   </div>
                   <p className="font-display text-2xl font-bold text-[#090B10] dark:text-white">
-                    Document Stage Ready
+                    Resume Coming Soon
                   </p>
                   <p className="mt-2.5 text-sm text-slate-600 dark:text-[#9AA3B5] max-w-sm leading-relaxed">
-                    Upload your latest resume PDF via the Admin panel to preview and serve it right here.
+                    The latest PDF resume will be available to preview and download here.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => openAdminModal('resume')}
-                    className="mt-7 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#090B10] dark:bg-white text-white dark:text-[#030305] text-xs font-mono uppercase tracking-[0.14em] hover:bg-[#2563EB] dark:hover:bg-[#3B82F6] dark:hover:text-white transition-colors cursor-pointer"
-                  >
-                    <Upload className="w-4 h-4" />
-                    <span>Upload Resume PDF</span>
-                  </button>
                 </div>
               )}
             </div>

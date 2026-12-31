@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { Award, ChevronDown, Edit3, Plus } from 'lucide-react';
+import { Award, ChevronDown } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { isSafeHref } from '../lib/api';
@@ -14,7 +14,7 @@ interface ExperienceSectionProps {
 }
 
 export function ExperienceSection({ onPreviewDocument }: ExperienceSectionProps) {
-  const { portfolio, isAdmin, openAdminModal } = usePortfolio();
+  const { portfolio } = usePortfolio();
   const sectionRef = useRef<HTMLElement>(null);
   const [expandedId, setExpandedId] = useState<string>(
     portfolio.experiences[0]?.id || ''
@@ -40,18 +40,7 @@ export function ExperienceSection({ onPreviewDocument }: ExperienceSectionProps)
             <span className="text-[#2563EB] dark:text-[#3B82F6] mr-2">02</span>
             Experience Timeline
           </span>
-          {isAdmin ? (
-            <button
-              type="button"
-              onClick={() => openAdminModal('experience')}
-              className="inline-flex items-center gap-1.5 text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Manage</span>
-            </button>
-          ) : (
-            <span>{portfolio.experiences.length} Virtual Internships</span>
-          )}
+          <span className="tabular-nums">{portfolio.experiences.length} Virtual Internships</span>
         </div>
 
         <div className="max-w-4xl mb-20">
@@ -180,8 +169,8 @@ export function ExperienceSection({ onPreviewDocument }: ExperienceSectionProps)
                                 ))}
                               </ul>
 
-                              <div className="mt-6 flex flex-wrap items-center gap-3">
-                                {hasCert && (
+                              {hasCert && (
+                                <div className="mt-6 flex flex-wrap items-center gap-3">
                                   <button
                                     type="button"
                                     data-cursor="VIEW"
@@ -203,18 +192,8 @@ export function ExperienceSection({ onPreviewDocument }: ExperienceSectionProps)
                                     <Award className="w-3.5 h-3.5" />
                                     <span>View Certificate</span>
                                   </button>
-                                )}
-                                {isAdmin && (
-                                  <button
-                                    type="button"
-                                    onClick={() => openAdminModal('experience')}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-mono uppercase tracking-wider rounded-full border border-slate-900/15 dark:border-white/15 hover:border-[#2563EB] cursor-pointer"
-                                  >
-                                    <Edit3 className="w-3.5 h-3.5" />
-                                    <span>Edit / Attach Certificate</span>
-                                  </button>
-                                )}
-                              </div>
+                                </div>
+                              )}
                             </div>
                           </motion.div>
                         )}

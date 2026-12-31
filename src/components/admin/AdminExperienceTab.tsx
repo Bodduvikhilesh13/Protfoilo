@@ -52,8 +52,8 @@ export function AdminExperienceTab() {
     setUploading(true);
     try {
       const res = await uploadAssetFile(file);
-      if (res.fileType === 'video') {
-        notify('Certificates must be a PDF or image file (JPG, PNG, WebP).', 'error');
+      if (res.fileType !== 'pdf') {
+        notify('Internship certificates must be a PDF file.', 'error');
         return;
       }
       const certificateFileType = res.fileType;
@@ -243,14 +243,14 @@ export function AdminExperienceTab() {
         <div className="pt-2 border-t border-slate-900/8 dark:border-white/8 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs font-medium text-slate-700 dark:text-[#C5CCD9]">
-              Internship Certificate (PDF, Image, or URL)
+              Internship Certificate (PDF or URL)
             </label>
             <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#11151E] cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
-              <span>{uploading ? 'Uploading...' : 'Upload Certificate'}</span>
+              <span>{uploading ? 'Uploading...' : 'Upload PDF'}</span>
               <input
                 type="file"
-                accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                accept=".pdf,application/pdf"
                 onChange={handleCertUpload}
                 className="sr-only"
               />

@@ -1,10 +1,9 @@
 import { motion } from 'framer-motion';
-import { Award, Download, ExternalLink, Eye, FileText, Plus } from 'lucide-react';
+import { Award, Download, ExternalLink, Eye, FileText } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { CERT_STUDIO_BACKDROP } from '../data/defaultPortfolio';
 import { getDownloadUrl, isSafeHref, resolveAssetUrl } from '../lib/api';
-import { MagneticButton } from './MagneticButton';
 import { TiltStage } from './TiltStage';
 
 interface CertificationsSectionProps {
@@ -18,7 +17,7 @@ interface CertificationsSectionProps {
 }
 
 export function CertificationsSection({ onPreviewDocument }: CertificationsSectionProps) {
-  const { portfolio, openAdminModal } = usePortfolio();
+  const { portfolio } = usePortfolio();
   const [activeCategory, setActiveCategory] = useState('All');
 
   const categories = useMemo(() => {
@@ -54,21 +53,9 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
               Verified credentials, archived for inspection.
             </h2>
             <p className="mt-4 text-[15px] text-slate-600 dark:text-[#9AA3B5] leading-relaxed max-w-xl">
-              Upload unlimited PDF or image certificates anytime via the Admin manager with credential IDs, verification links, and instant fullscreen viewing.
+              Verified PDF certificates with credential IDs, verification links, and instant fullscreen viewing.
             </p>
           </div>
-
-          <MagneticButton>
-            <button
-              type="button"
-              data-cursor="UPLOAD"
-              onClick={() => openAdminModal('certifications')}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#2563EB] dark:bg-[#3B82F6] text-white text-xs font-mono uppercase tracking-[0.14em] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Certificate</span>
-            </button>
-          </MagneticButton>
         </div>
 
         {/* Animated category filter underline bar */}
@@ -104,7 +91,6 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
           {filtered.map((cert, idx) => {
             const hasFile = isSafeHref(cert.certificateUrl) && cert.fileType !== 'none';
             const hasVerify = isSafeHref(cert.verificationUrl);
-            const isImg = hasFile && cert.fileType === 'image';
             const isPdf = hasFile && cert.fileType === 'pdf';
 
             return (
@@ -122,64 +108,55 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
               >
                 <TiltStage
                   maxTilt={7}
-                  cursorLabel={hasFile ? 'INSPECT' : 'ATTACH'}
+                  cursorLabel={hasFile ? 'INSPECT' : undefined}
                   className="rounded-2xl border border-slate-900/12 dark:border-white/12 bg-[#F3F4F6] dark:bg-[#0A0C12] flex flex-col h-full"
                 >
                   {/* Visual Plate */}
                   <div
-                    onClick={() =>
+                    onClick={
                       hasFile
-                        ? onPreviewDocument({
-                            title: cert.title,
-                            subtitle: `${cert.issuer} · ${cert.completionDate}`,
-                            url: cert.certificateUrl,
-                            fileType: isPdf ? 'pdf' : isImg ? 'image' : 'link',
-                            fileName: cert.fileName || `${cert.title}.pdf`,
-                          })
-                        : openAdminModal('certifications')
+                        ? () =>
+                            onPreviewDocument({
+                              title: cert.title,
+                              subtitle: `${cert.issuer} · ${cert.completionDate}`,
+                              url: cert.certificateUrl,
+                              fileType: isPdf ? 'pdf' : 'link',
+                              fileName: cert.fileName || `${cert.title}.pdf`,
+                            })
+                        : undefined
                     }
-                    className="relative aspect-[4/3] bg-[#06080D] overflow-hidden cursor-pointer"
+                    className={`relative aspect-[4/3] bg-[#06080D] overflow-hidden ${hasFile ? 'cursor-pointer' : ''}`}
                   >
-                    {isImg ? (
+                    <div className="relative w-full h-full flex flex-col justify-between p-6">
                       <img
-                        src={cert.certificateUrl}
-                        alt={`${cert.title} certificate`}
+                        src={resolveAssetUrl(CERT_STUDIO_BACKDROP)}
+                        alt=""
+                        aria-hidden="true"
                         referrerPolicy="no-referrer"
                         loading="lazy"
-                        className="w-full h-full object-cover"
+                        className="absolute inset-0 w-full h-full object-cover opacity-50"
                       />
-                    ) : (
-                      <div className="relative w-full h-full flex flex-col justify-between p-6">
-                        <img
-                          src={resolveAssetUrl(CERT_STUDIO_BACKDROP)}
-                          alt=""
-                          aria-hidden="true"
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          className="absolute inset-0 w-full h-full object-cover opacity-50"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/30" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/30" />
 
-                        <div className="relative z-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-white/65">
-                          <span>#{String(idx + 1).padStart(2, '0')}</span>
-                          <span>{isPdf ? 'PDF' : hasFile ? 'LINK' : 'READY'}</span>
-                        </div>
-
-                        <div className="relative z-10">
-                          {isPdf ? (
-                            <FileText className="w-7 h-7 text-[#60A5FA] mb-3" />
-                          ) : (
-                            <Award className="w-7 h-7 text-white/85 mb-3" />
-                          )}
-                          <p className="font-display text-lg font-bold text-white leading-snug line-clamp-2">
-                            {cert.title}
-                          </p>
-                          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/65 mt-1.5">
-                            {cert.issuer}
-                          </p>
-                        </div>
+                      <div className="relative z-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-white/65">
+                        <span>#{String(idx + 1).padStart(2, '0')}</span>
+                        <span>{isPdf ? 'PDF' : hasFile ? 'LINK' : 'READY'}</span>
                       </div>
-                    )}
+
+                      <div className="relative z-10">
+                        {isPdf ? (
+                          <FileText className="w-7 h-7 text-[#60A5FA] mb-3" />
+                        ) : (
+                          <Award className="w-7 h-7 text-white/85 mb-3" />
+                        )}
+                        <p className="font-display text-lg font-bold text-white leading-snug line-clamp-2">
+                          {cert.title}
+                        </p>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/65 mt-1.5">
+                          {cert.issuer}
+                        </p>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Metadata & actions */}
@@ -202,63 +179,56 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
                       </p>
                     )}
 
-                    <div className="mt-auto pt-5 flex flex-wrap items-center gap-3 border-t border-slate-900/8 dark:border-white/8">
-                      {hasFile ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onPreviewDocument({
-                                title: cert.title,
-                                subtitle: `${cert.issuer} · ${cert.completionDate}`,
-                                url: cert.certificateUrl,
-                                fileType: isPdf ? 'pdf' : isImg ? 'image' : 'link',
-                                fileName: cert.fileName || `${cert.title}.pdf`,
-                              })
-                            }
-                            className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#090B10] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>View</span>
-                          </button>
+                    {(hasFile || hasVerify) && (
+                      <div className="mt-auto pt-5 flex flex-wrap items-center gap-3 border-t border-slate-900/8 dark:border-white/8">
+                        {hasFile && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onPreviewDocument({
+                                  title: cert.title,
+                                  subtitle: `${cert.issuer} · ${cert.completionDate}`,
+                                  url: cert.certificateUrl,
+                                  fileType: isPdf ? 'pdf' : 'link',
+                                  fileName: cert.fileName || `${cert.title}.pdf`,
+                                })
+                              }
+                              className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#090B10] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>View</span>
+                            </button>
+                            <a
+                              href={getDownloadUrl(
+                                cert.certificateUrl,
+                                cert.fileName || cert.title.replace(/\s+/g, '_')
+                              )}
+                              download={cert.fileName || cert.title}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-[#9AA3B5] hover:text-[#090B10] dark:hover:text-white"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Download</span>
+                            </a>
+                          </>
+                        )}
+
+                        {hasVerify && (
                           <a
-                            href={getDownloadUrl(
-                              cert.certificateUrl,
-                              cert.fileName || cert.title.replace(/\s+/g, '_')
-                            )}
-                            download={cert.fileName || cert.title}
+                            href={cert.verificationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-[#9AA3B5] hover:text-[#090B10] dark:hover:text-white"
+                            data-cursor="VERIFY"
+                            className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA] hover:underline ml-auto"
                           >
-                            <Download className="w-3.5 h-3.5" />
-                            <span>Download</span>
+                            <span>Verify</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
                           </a>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => openAdminModal('certifications')}
-                          className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-[#9AA3B5] hover:text-[#2563EB] dark:hover:text-[#60A5FA] cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Attach File</span>
-                        </button>
-                      )}
-
-                      {hasVerify && (
-                        <a
-                          href={cert.verificationUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-cursor="VERIFY"
-                          className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA] hover:underline ml-auto"
-                        >
-                          <span>Verify</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </TiltStage>
               </motion.div>

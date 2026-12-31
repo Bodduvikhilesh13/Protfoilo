@@ -9,7 +9,6 @@ import {
   Github,
   Layers,
   Play,
-  Plus,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -22,7 +21,7 @@ import { TiltStage } from './TiltStage';
 gsap.registerPlugin(ScrollTrigger);
 
 export function ProjectsSection() {
-  const { portfolio, openAdminModal } = usePortfolio();
+  const { portfolio } = usePortfolio();
   const projects = portfolio.projects;
   const wrapperRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -99,14 +98,7 @@ export function ProjectsSection() {
             <span className="text-[#2563EB] dark:text-[#3B82F6] mr-2">03</span>
             Selected Case Studies
           </span>
-          <button
-            type="button"
-            onClick={() => openAdminModal('projects')}
-            className="inline-flex items-center gap-1.5 text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Project</span>
-          </button>
+          <span className="tabular-nums">{projects.length} Case Studies</span>
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -454,16 +446,6 @@ export function ProjectsSection() {
                       <span>Live Demo</span>
                     </a>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedIndex(null);
-                      openAdminModal('projects');
-                    }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-slate-900/15 dark:border-white/15 text-xs font-mono uppercase tracking-wider hover:border-[#2563EB] ml-auto cursor-pointer"
-                  >
-                    <span>Edit / Upload Media</span>
-                  </button>
                 </div>
               </div>
             </motion.div>

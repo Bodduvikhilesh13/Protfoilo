@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { GraduationCap, MapPin, Upload } from 'lucide-react';
+import { GraduationCap, MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { isSafeHref } from '../lib/api';
@@ -45,7 +45,7 @@ const DOMAINS = [
 ];
 
 export function AboutSection() {
-  const { portfolio, isAdmin, openAdminModal } = usePortfolio();
+  const { portfolio } = usePortfolio();
   const { profile, media } = portfolio;
   const [activeDomain, setActiveDomain] = useState(0);
   const [photoError, setPhotoError] = useState(false);
@@ -95,8 +95,7 @@ export function AboutSection() {
           <div className="lg:col-span-5">
             <TiltStage
               maxTilt={6}
-              cursorLabel={profile.profilePhotoUrl ? 'PORTRAIT' : 'UPLOAD'}
-              onClick={!profile.profilePhotoUrl ? () => openAdminModal('media') : undefined}
+              cursorLabel={profile.profilePhotoUrl ? 'PORTRAIT' : undefined}
               className="rounded-2xl border border-slate-900/12 dark:border-white/12 bg-[#0B0E14] aspect-[4/5]"
             >
               {profile.profilePhotoUrl && isSafeHref(profile.profilePhotoUrl) && !photoError ? (
@@ -129,17 +128,9 @@ export function AboutSection() {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openAdminModal('media');
-                    }}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-wider rounded-full border border-white/15 text-white/85 hover:bg-white hover:text-[#030305] transition-colors cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{isAdmin ? 'Upload Portrait' : 'Add Photo via Admin'}</span>
-                  </button>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#6D768A] text-center">
+                    Portfolio Portrait
+                  </p>
                 </div>
               )}
 
@@ -334,17 +325,10 @@ export function AboutSection() {
             {/* Uploaded personal & achievement photos strip */}
             {personalPhotos.length > 0 && (
               <div className="pt-8 border-t border-slate-900/10 dark:border-white/10">
-                <div className="flex items-center justify-between mb-5">
+                <div className="mb-5">
                   <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-[#6D768A]">
                     Field Notes &amp; Achievements
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => openAdminModal('media')}
-                    className="text-xs font-mono text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
-                  >
-                    Manage
-                  </button>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {personalPhotos.slice(0, 6).map((photo) => (

@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import type { SkillCategory } from '../types';
@@ -18,7 +17,7 @@ const CORE_X = 450;
 const CORE_Y = 310;
 
 export function SkillsSection() {
-  const { portfolio, isAdmin, openAdminModal } = usePortfolio();
+  const { portfolio } = usePortfolio();
   const [activeCategory, setActiveCategory] = useState<SkillCategory | null>(null);
   const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
 
@@ -60,18 +59,7 @@ export function SkillsSection() {
             <span className="text-[#2563EB] dark:text-[#3B82F6] mr-2">04</span>
             Technical Ecosystem
           </span>
-          {isAdmin ? (
-            <button
-              type="button"
-              onClick={() => openAdminModal('skills')}
-              className="inline-flex items-center gap-1.5 text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Edit Stack</span>
-            </button>
-          ) : (
-            <span>{portfolio.skills.length} Technologies</span>
-          )}
+          <span className="tabular-nums">{portfolio.skills.length} Technologies</span>
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">

@@ -52,7 +52,7 @@ const MARQUEE_ITEMS = [
 ];
 
 export function HeroSection() {
-  const { portfolio, theme, openAdminModal } = usePortfolio();
+  const { portfolio, theme } = usePortfolio();
   const { profile } = portfolio;
   const sectionRef = useRef<HTMLElement>(null);
   const [bgError, setBgError] = useState(false);
@@ -189,50 +189,32 @@ export function HeroSection() {
               )}
             </MagneticButton>
 
-            <div className="flex items-center gap-4 ml-1 text-slate-600 dark:text-[#9AA3B5]">
-              {hasGithub ? (
-                <a
-                  href={profile.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub profile"
-                  className="p-2 hover:text-[#2563EB] dark:hover:text-white transition-colors"
-                >
-                  <Github className="w-4 h-4" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => openAdminModal('profile')}
-                  title="Add GitHub URL in Admin"
-                  aria-label="Add GitHub URL"
-                  className="p-2 hover:text-[#2563EB] dark:hover:text-white transition-colors cursor-pointer"
-                >
-                  <Github className="w-4 h-4" />
-                </button>
-              )}
-              {hasLinkedin ? (
-                <a
-                  href={profile.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn profile"
-                  className="p-2 hover:text-[#2563EB] dark:hover:text-white transition-colors"
-                >
-                  <Linkedin className="w-4 h-4" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => openAdminModal('profile')}
-                  title="Add LinkedIn URL in Admin"
-                  aria-label="Add LinkedIn URL"
-                  className="p-2 hover:text-[#2563EB] dark:hover:text-white transition-colors cursor-pointer"
-                >
-                  <Linkedin className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+            {(hasGithub || hasLinkedin) && (
+              <div className="flex items-center gap-4 ml-1 text-slate-600 dark:text-[#9AA3B5]">
+                {hasGithub && (
+                  <a
+                    href={profile.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                    className="p-2 hover:text-[#2563EB] dark:hover:text-white transition-colors"
+                  >
+                    <Github className="w-4 h-4" />
+                  </a>
+                )}
+                {hasLinkedin && (
+                  <a
+                    href={profile.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile"
+                    className="p-2 hover:text-[#2563EB] dark:hover:text-white transition-colors"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                  </a>
+                )}
+              </div>
+            )}
           </motion.div>
         </div>
       </motion.div>

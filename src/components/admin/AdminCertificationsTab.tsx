@@ -1,4 +1,4 @@
-import { ExternalLink, FileText, Image as ImageIcon, Plus, Trash2, Upload } from 'lucide-react';
+import { Award, ExternalLink, FileText, Plus, Trash2, Upload } from 'lucide-react';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { deleteAssetFile, uploadAssetFile } from '../../lib/api';
@@ -51,8 +51,8 @@ export function AdminCertificationsTab() {
     setUploading(true);
     try {
       const uploaded = await uploadAssetFile(file);
-      if (uploaded.fileType === 'video') {
-        notify('Certificates must be a PDF or image file (JPG, PNG, WebP).', 'error');
+      if (uploaded.fileType !== 'pdf') {
+        notify('Certificates must be a PDF file.', 'error');
         return;
       }
       const fileType = uploaded.fileType;
@@ -79,8 +79,8 @@ export function AdminCertificationsTab() {
     try {
       for (const file of files) {
         const uploaded = await uploadAssetFile(file);
-        if (uploaded.fileType === 'video') {
-          notify(`Skipped ${uploaded.fileName}: certificates must be PDF or image files.`, 'error');
+        if (uploaded.fileType !== 'pdf') {
+          notify(`Skipped ${uploaded.fileName}: certificates must be PDF files.`, 'error');
           continue;
         }
         const cleanTitle = uploaded.fileName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
@@ -174,7 +174,7 @@ export function AdminCertificationsTab() {
             Bulk Upload Certificates
           </h4>
           <p className="text-xs text-slate-600 dark:text-[#9BA3B4] mt-0.5">
-            Select multiple PDF, JPG, PNG, or WEBP files to auto-generate certificate cards immediately.
+            Select multiple PDF files to auto-generate certificate cards immediately.
           </p>
         </div>
         <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg bg-[#0B0F19] dark:bg-white text-white dark:text-[#060709] hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0">
@@ -183,7 +183,7 @@ export function AdminCertificationsTab() {
           <input
             type="file"
             multiple
-            accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+            accept=".pdf,application/pdf"
             onChange={handleBatchUpload}
             disabled={batchUploading}
             className="sr-only"
@@ -293,14 +293,14 @@ export function AdminCertificationsTab() {
         <div className="pt-2 border-t border-slate-900/8 dark:border-white/8 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="text-xs font-medium text-slate-700 dark:text-[#C5CCD9]">
-              Certificate File (PDF, JPG, PNG, WEBP — max 10 MB) or Direct URL
+              Certificate File (PDF — max 10 MB) or Direct URL
             </label>
             <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#11151E] text-[#0B0F19] dark:text-white hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
-              <span>{uploading ? 'Uploading...' : 'Upload File'}</span>
+              <span>{uploading ? 'Uploading...' : 'Upload PDF'}</span>
               <input
                 type="file"
-                accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                accept=".pdf,application/pdf"
                 onChange={handleFileUpload}
                 disabled={uploading}
                 className="sr-only"
@@ -349,18 +349,12 @@ export function AdminCertificationsTab() {
           >
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-[#141923] flex items-center justify-center shrink-0 overflow-hidden">
-                {cert.fileType === 'image' && cert.certificateUrl ? (
-                  <img
-                    src={cert.certificateUrl}
-                    alt={cert.title}
-                    className="w-full h-full object-cover"
-                  />
-                ) : cert.fileType === 'pdf' ? (
+                {cert.fileType === 'pdf' ? (
                   <FileText className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
                 ) : cert.fileType === 'link' ? (
                   <ExternalLink className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
                 ) : (
-                  <ImageIcon className="w-4 h-4 text-slate-400" />
+                  <Award className="w-4 h-4 text-slate-400" />
                 )}
               </div>
               <div className="min-w-0">
