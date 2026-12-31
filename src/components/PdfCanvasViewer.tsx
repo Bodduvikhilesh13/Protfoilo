@@ -118,7 +118,7 @@ export function PdfCanvasViewer({
         if (!response.ok) {
           throw new Error(
             response.status === 404
-              ? 'This PDF file is no longer available on the server. Please re-upload it.'
+              ? 'This PDF file was not found on this host. If viewing on GitHub Pages, make sure data/uploads is pushed/synced and redeployed.'
               : `Unable to load PDF (status ${response.status}).`
           );
         }

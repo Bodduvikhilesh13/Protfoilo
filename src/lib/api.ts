@@ -141,7 +141,15 @@ export async function uploadAssetFile(file: File): Promise<UploadResponse> {
 
   const data = (await response.json().catch(() => ({}))) as Partial<UploadResponse> & { error?: string };
   if (!response.ok || !data.url) {
-    throw new Error(data.error || 'Upload failed. Please check file type (JPG, PNG, WebP, GIF, PDF) and size (max 10 MB).');
+    if (response.status === 405 || (response.status === 404 && !data.error)) {
+      throw new Error(
+        'Direct file uploads require the Node.js server (available in AI Studio or Render/Railway). GitHub Pages is static-only and cannot accept new uploads—upload files in AI Studio and push/sync data/uploads to GitHub.'
+      );
+    }
+    throw new Error(
+      data.error ||
+        `Upload failed (HTTP ${response.status}). Check file type (JPG, PNG, WebP, GIF, AVIF, PDF) and size (max 10 MB).`
+    );
   }
   return data as UploadResponse;
 }
