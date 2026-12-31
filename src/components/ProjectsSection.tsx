@@ -90,7 +90,7 @@ export function ProjectsSection() {
   return (
     <section
       id="projects"
-      className="relative border-t border-slate-900/10 dark:border-white/10 bg-white dark:bg-[#050608] overflow-x-clip"
+      className="relative border-t border-slate-900/10 dark:border-white/10 overflow-x-clip"
     >
       {/* Top section header */}
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-10">

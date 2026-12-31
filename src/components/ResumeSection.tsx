@@ -13,9 +13,8 @@ export function ResumeSection() {
   return (
     <section
       id="resume"
-      className="relative py-28 sm:py-36 border-t border-slate-900/10 dark:border-white/10 bg-[#F3F4F6] dark:bg-[#030305] overflow-hidden"
+      className="relative py-28 sm:py-36 border-t border-slate-900/10 dark:border-white/10 overflow-hidden"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 tech-grid opacity-45" />
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8">
         <div className="flex items-center justify-between border-b border-slate-900/10 dark:border-white/10 pb-4 mb-16 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-[#6D768A]">

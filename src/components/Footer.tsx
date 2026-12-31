@@ -10,7 +10,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-slate-900/10 dark:border-white/10 bg-[#F3F4F6] dark:bg-[#030305] py-10">
+    <footer className="border-t border-slate-900/10 dark:border-white/10 py-10">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500 dark:text-[#6D768A]">
         <div>
           <span className="text-[#090B10] dark:text-white font-medium">

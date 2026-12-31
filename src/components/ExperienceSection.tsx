@@ -30,9 +30,8 @@ export function ExperienceSection({ onPreviewDocument }: ExperienceSectionProps)
     <section
       id="experience"
       ref={sectionRef}
-      className="relative py-28 sm:py-36 border-t border-slate-900/10 dark:border-white/10 bg-[#F3F4F6] dark:bg-[#030305] overflow-hidden"
+      className="relative py-28 sm:py-36 border-t border-slate-900/10 dark:border-white/10 overflow-hidden"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 tech-grid opacity-45" />
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8">
         {/* Section index rail */}

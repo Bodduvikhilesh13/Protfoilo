@@ -5,6 +5,7 @@ import { AboutSection } from './components/AboutSection';
 import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
 import { CertificationsSection } from './components/CertificationsSection';
 import { ContactSection } from './components/ContactSection';
+import { CursorSpotlight } from './components/CursorSpotlight';
 import { CustomCursor } from './components/CustomCursor';
 import { DocumentPreviewModal, type PreviewDoc } from './components/DocumentPreviewModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -59,11 +60,18 @@ function PortfolioShell() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6] dark:bg-[#030305] text-[#090B10] dark:text-[#F5F7FA] transition-colors duration-200">
+    <div className="relative min-h-screen bg-[#F3F4F6] dark:bg-[#030305] text-[#090B10] dark:text-[#F5F7FA] transition-colors duration-200">
+      {/* Continuous full-page architectural grid background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 tech-grid opacity-80"
+      />
+      {/* Continuous pointer-following optical studio lighting */}
+      <CursorSpotlight />
       <CustomCursor />
       <IntroLoader />
       <Navbar />
-      <main>
+      <main className="relative z-10">
         <HeroSection />
         <AboutSection />
         <ExperienceSection onPreviewDocument={setPreviewDoc} />
@@ -73,7 +81,9 @@ function PortfolioShell() {
         <ResumeSection />
         <ContactSection />
       </main>
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
 
       <DocumentPreviewModal doc={previewDoc} onClose={() => setPreviewDoc(null)} />
       <AdminDashboardModal />

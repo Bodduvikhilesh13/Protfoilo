@@ -55,7 +55,6 @@ export function HeroSection() {
   const { portfolio, theme, openAdminModal } = usePortfolio();
   const { profile } = portfolio;
   const sectionRef = useRef<HTMLElement>(null);
-  const [spot, setSpot] = useState({ x: 50, y: 40 });
   const [bgError, setBgError] = useState(false);
 
   const { scrollYProgress } = useScroll({
@@ -64,7 +63,6 @@ export function HeroSection() {
   });
   const titleY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
   const titleOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.15]);
-  const gridY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
 
   const nameParts = profile.fullName.trim().split(/\s+/);
   const firstName = (nameParts[0] || 'BODDU').toUpperCase();
@@ -83,17 +81,9 @@ export function HeroSection() {
     <section
       id="home"
       ref={sectionRef}
-      onPointerMove={(e) => {
-        if (e.pointerType !== 'mouse' || !sectionRef.current) return;
-        const rect = sectionRef.current.getBoundingClientRect();
-        setSpot({
-          x: ((e.clientX - rect.left) / rect.width) * 100,
-          y: ((e.clientY - rect.top) / rect.height) * 100,
-        });
-      }}
-      className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#F3F4F6] dark:bg-[#030305]"
+      className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden"
     >
-      {/* Parallax subtle architectural photo wash */}
+      {/* Subtle architectural photo wash */}
       {!bgError && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
@@ -101,32 +91,13 @@ export function HeroSection() {
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setBgError(true)}
-            className="w-full h-full object-cover opacity-[0.04] dark:opacity-[0.16] scale-105"
+            className="w-full h-full object-cover opacity-[0.04] dark:opacity-[0.14] scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#F3F4F6]/65 to-[#F3F4F6] dark:via-[#030305]/60 dark:to-[#030305]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#F3F4F6]/50 to-[#F3F4F6]/85 dark:via-[#030305]/45 dark:to-transparent" />
         </div>
       )}
 
-      {/* Animated parallax technical grid */}
-      <motion.div
-        style={{ y: gridY }}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 tech-grid opacity-75"
-      />
-
-      {/* Pointer-following optical studio illumination */}
-      <div
-        aria-hidden="true"
-        style={{
-          background:
-            theme === 'dark'
-              ? `radial-gradient(720px circle at ${spot.x}% ${spot.y}%, rgba(59, 130, 246, 0.14), transparent 58%)`
-              : `radial-gradient(640px circle at ${spot.x}% ${spot.y}%, rgba(37, 99, 235, 0.08), transparent 58%)`,
-        }}
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-      />
-
-      {/* Hero 3D Metallic Gyroscopic AI Sculpture */}
+      {/* Hero 3D Metallic Gyroscopic AI Sculpture (first page only) */}
       <NeuralCanvas theme={theme} />
 
       {/* Top technical coordinate rail */}

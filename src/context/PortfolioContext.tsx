@@ -162,10 +162,23 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       }
       notify('Signed in as portfolio administrator.', 'success');
     } catch (err) {
+      const code = typeof err === 'object' && err && 'code' in err ? String((err as { code?: unknown }).code) : '';
       const msg = err instanceof Error ? err.message : 'Sign-in cancelled or failed.';
-      if (!msg.includes('popup-closed-by-user')) {
-        notify('Could not complete Google sign-in.', 'error');
+      if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed-by-user')) {
+        return;
       }
+      if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+        notify(
+          `Add "${window.location.hostname}" to Firebase Console → Authentication → Settings → Authorized domains.`,
+          'error'
+        );
+        return;
+      }
+      if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
+        notify('Popup was blocked by the browser. Allow popups for this site and try again.', 'error');
+        return;
+      }
+      notify(`Could not complete Google sign-in${code ? ` (${code})` : ''}.`, 'error');
     }
   }, [notify]);
 

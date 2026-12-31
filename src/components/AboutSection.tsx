@@ -61,7 +61,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative py-28 sm:py-36 bg-white dark:bg-[#050608] overflow-hidden"
+      className="relative py-28 sm:py-36 border-t border-slate-900/10 dark:border-white/10 overflow-hidden"
     >
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8">
         {/* Section index rail */}

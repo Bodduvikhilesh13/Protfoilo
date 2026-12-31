@@ -93,7 +93,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative py-28 sm:py-36 border-t border-slate-900/10 dark:border-white/10 bg-white dark:bg-[#050608] overflow-hidden"
+      className="relative py-28 sm:py-36 border-t border-slate-900/10 dark:border-white/10 overflow-hidden"
     >
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8">
         <div className="flex items-center justify-between border-b border-slate-900/10 dark:border-white/10 pb-4 mb-16 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500 dark:text-[#6D768A]">
