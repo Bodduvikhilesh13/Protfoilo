@@ -320,11 +320,26 @@ async function startServer(): Promise<void> {
     });
   });
 
-  // Serve uploaded files safely
+  const PUBLIC_UPLOAD_DIR = path.resolve(process.cwd(), 'public', 'api', 'files');
+
+  // Serve uploaded files safely (checks runtime UPLOAD_DIR first, then bundled public/api/files)
   app.get('/api/files/:filename', (req: Request, res: Response) => {
     const filename = String(req.params.filename || '');
-    const resolved = resolveConfinedPath(filename);
-    if (!resolved || !fs.existsSync(resolved)) {
+    const resolvedRuntime = resolveConfinedPath(filename);
+    const resolvedPublic = SAFE_STORED_FILENAME.test(filename)
+      ? path.resolve(PUBLIC_UPLOAD_DIR, filename)
+      : null;
+    const isPublicConfined =
+      resolvedPublic !== null && resolvedPublic.startsWith(PUBLIC_UPLOAD_DIR + path.sep);
+
+    const resolved =
+      resolvedRuntime && fs.existsSync(resolvedRuntime)
+        ? resolvedRuntime
+        : isPublicConfined && resolvedPublic && fs.existsSync(resolvedPublic)
+          ? resolvedPublic
+          : null;
+
+    if (!resolved) {
       res.status(404).json({ error: 'File not found.' });
       return;
     }
