@@ -45,9 +45,28 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
         {/* Clean Credential Wall */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {portfolio.certifications.map((cert, idx) => {
-            const hasFile = isSafeHref(cert.certificateUrl) && cert.fileType !== 'none';
+            const cleanUrl = (cert.certificateUrl || '').split(/[?#]/)[0].toLowerCase();
+            const hasFile = isSafeHref(cert.certificateUrl);
             const hasVerify = isSafeHref(cert.verificationUrl);
-            const isPdf = hasFile && cert.fileType === 'pdf';
+            const previewType: 'pdf' | 'image' | 'link' =
+              cert.fileType === 'pdf' || cleanUrl.endsWith('.pdf')
+                ? 'pdf'
+                : cert.fileType === 'image' || /\.(jpe?g|png|webp|gif|avif)$/i.test(cleanUrl)
+                  ? 'image'
+                  : 'link';
+
+            const openCertificate = () => {
+              if (!hasFile) return;
+              onPreviewDocument({
+                title: cert.title,
+                subtitle: `${cert.issuer} · ${cert.completionDate}`,
+                url: cert.certificateUrl,
+                fileType: previewType,
+                fileName:
+                  cert.fileName ||
+                  `${cert.title}${previewType === 'pdf' ? '.pdf' : ''}`,
+              });
+            };
 
             return (
               <motion.div
@@ -64,10 +83,23 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
                 <TiltStage
                   maxTilt={5}
                   cursorLabel={hasFile ? 'INSPECT' : undefined}
-                  className="rounded-2xl border border-slate-900/12 dark:border-white/12 bg-[#F3F4F6] dark:bg-[#0A0C12] flex flex-col h-full"
+                  onClick={hasFile ? openCertificate : undefined}
+                  className={`group rounded-2xl border border-slate-900/12 dark:border-white/12 bg-[#F3F4F6] dark:bg-[#0A0C12] flex flex-col h-full transition-colors ${
+                    hasFile
+                      ? 'cursor-pointer hover:border-[#2563EB]/55 dark:hover:border-[#3B82F6]/55'
+                      : ''
+                  }`}
                 >
                   {/* Metadata & actions */}
-                  <div className="p-6 sm:p-7 flex flex-col flex-1">
+                  <div
+                    title={hasFile ? 'Click or right-click to inspect certificate' : undefined}
+                    onContextMenu={(e) => {
+                      if (!hasFile) return;
+                      e.preventDefault();
+                      openCertificate();
+                    }}
+                    className="p-6 sm:p-7 flex flex-col flex-1"
+                  >
                     <div className="mb-5">
                       <div className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-[#6D768A]">
                         <span>{cert.category}</span>
@@ -94,15 +126,10 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
                           <>
                             <button
                               type="button"
-                              onClick={() =>
-                                onPreviewDocument({
-                                  title: cert.title,
-                                  subtitle: `${cert.issuer} · ${cert.completionDate}`,
-                                  url: cert.certificateUrl,
-                                  fileType: isPdf ? 'pdf' : 'link',
-                                  fileName: cert.fileName || `${cert.title}.pdf`,
-                                })
-                              }
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openCertificate();
+                              }}
                               className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#090B10] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -116,6 +143,7 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
                               download={cert.fileName || cert.title}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
                               className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-[#9AA3B5] hover:text-[#090B10] dark:hover:text-white"
                             >
                               <Download className="w-3.5 h-3.5" />
@@ -124,17 +152,24 @@ export function CertificationsSection({ onPreviewDocument }: CertificationsSecti
                           </>
                         )}
 
-                        {hasVerify && (
+                        {hasVerify ? (
                           <a
                             href={cert.verificationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             data-cursor="VERIFY"
+                            onClick={(e) => e.stopPropagation()}
                             className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA] hover:underline ml-auto"
                           >
                             <span>Verify</span>
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
+                        ) : (
+                          hasFile && (
+                            <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.14em] text-[#2563EB] dark:text-[#60A5FA] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none select-none">
+                              Right-click to view
+                            </span>
+                          )
                         )}
                       </div>
                     )}

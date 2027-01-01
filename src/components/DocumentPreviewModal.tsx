@@ -101,12 +101,32 @@ export function DocumentPreviewModal({ doc, onClose }: DocumentPreviewModalProps
                   referrerPolicy="no-referrer"
                   className="max-w-full max-h-full object-contain p-4"
                 />
-              ) : (
+              ) : doc.fileType === 'pdf' ||
+                doc.url.split(/[?#]/)[0].toLowerCase().endsWith('.pdf') ||
+                doc.url.includes('/api/files/') ? (
                 <PdfCanvasViewer
                   url={doc.url}
                   fileName={doc.fileName || `${doc.title}.pdf`}
                   className="w-full h-full"
                 />
+              ) : (
+                <div className="p-8 text-center max-w-md space-y-4">
+                  <p className="font-display text-lg font-semibold text-[#0B0F19] dark:text-white">
+                    External Certificate Link
+                  </p>
+                  <p className="text-sm text-slate-600 dark:text-[#9AA3B5] leading-relaxed">
+                    This certificate is hosted on an external verification page. Open it in a new tab to view the original credential.
+                  </p>
+                  <a
+                    href={doc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2563EB] dark:bg-[#3B82F6] text-white text-xs font-mono uppercase tracking-wider hover:opacity-90"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Open Certificate</span>
+                  </a>
+                </div>
               )}
             </div>
           </motion.div>
