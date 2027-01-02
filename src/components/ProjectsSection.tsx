@@ -32,11 +32,11 @@ export function ProjectsSection() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [isDraggingUI, setIsDraggingUI] = useState(false);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
 
   const offsetRef = useRef(0);
   const pausedRef = useRef(false);
+  const holdingRef = useRef(false);
   const modalOpenRef = useRef(false);
   const singleWidthRef = useRef(0);
   const activeSlideRef = useRef(0);
@@ -128,6 +128,7 @@ export function ProjectsSection() {
 
       if (
         !pausedRef.current &&
+        !holdingRef.current &&
         !modalOpenRef.current &&
         !dragRef.current.dragging &&
         singleWidthRef.current > 0
@@ -148,8 +149,6 @@ export function ProjectsSection() {
     (direction: 1 | -1) => {
       const width = singleWidthRef.current;
       if (width <= 0 || projects.length === 0) return;
-      setIsPaused(true);
-      pausedRef.current = true;
       const slideWidth = width / projects.length;
       const targetIndex = (activeSlideRef.current + direction + projects.length) % projects.length;
       const start = offsetRef.current;
@@ -174,12 +173,39 @@ export function ProjectsSection() {
     [projects.length, applyTransform]
   );
 
-  // Pointer drag left/right + click to pause
+  // Release hold-to-pause safely even if mouse leaves viewport before releasing left-click
+  useEffect(() => {
+    const clearHold = () => {
+      holdingRef.current = false;
+      if (dragRef.current.active) {
+        const wasDragging = dragRef.current.dragging;
+        dragRef.current.active = false;
+        dragRef.current.dragging = false;
+        dragRef.current.pointerId = null;
+        if (wasDragging) {
+          window.setTimeout(() => {
+            dragRef.current.moved = false;
+          }, 60);
+        }
+      }
+    };
+    window.addEventListener('pointerup', clearHold);
+    window.addEventListener('pointercancel', clearHold);
+    window.addEventListener('blur', clearHold);
+    return () => {
+      window.removeEventListener('pointerup', clearHold);
+      window.removeEventListener('pointercancel', clearHold);
+      window.removeEventListener('blur', clearHold);
+    };
+  }, []);
+
+  // Hold left-click to pause & drag left/right; release left-click to resume auto-scroll
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || projects.length <= 1) return;
     const target = e.target as HTMLElement;
     if (target.closest('a, button')) return;
 
+    holdingRef.current = true;
     dragRef.current = {
       active: true,
       pointerId: e.pointerId,
@@ -202,14 +228,12 @@ export function ProjectsSection() {
       if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
         // Vertical gesture: release drag tracking so vertical page scrolling stays effortless
         drag.active = false;
+        holdingRef.current = false;
         return;
       }
       if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
         drag.dragging = true;
         drag.moved = true;
-        pausedRef.current = true;
-        setIsPaused(true);
-        setIsDraggingUI(true);
         viewportRef.current?.setPointerCapture?.(e.pointerId);
       } else {
         return;
@@ -221,6 +245,7 @@ export function ProjectsSection() {
   };
 
   const endPointerDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    holdingRef.current = false;
     const drag = dragRef.current;
     if (!drag.active || drag.pointerId !== e.pointerId) return;
 
@@ -231,18 +256,11 @@ export function ProjectsSection() {
       } catch {
         // ignore if already released
       }
-    } else {
-      // Plain click on carousel surface toggles auto-scroll pause/resume
-      const target = e.target as HTMLElement;
-      if (!target.closest('a, button')) {
-        setIsPaused((prev) => !prev);
-      }
     }
 
     dragRef.current.active = false;
     dragRef.current.dragging = false;
     dragRef.current.pointerId = null;
-    setIsDraggingUI(false);
 
     if (wasDragging) {
       window.setTimeout(() => {
@@ -253,7 +271,7 @@ export function ProjectsSection() {
 
   const openProjectModal = (idx: number) => {
     if (dragRef.current.moved) return;
-    setIsPaused(true);
+    holdingRef.current = false;
     setSelectedIndex(idx);
   };
 
@@ -285,7 +303,6 @@ export function ProjectsSection() {
         <div className="lg:col-span-7">
           <TiltStage
             maxTilt={5}
-            cursorLabel={isDraggingUI ? 'DRAG' : 'CASE STUDY'}
             onClick={() => openProjectModal(idx)}
             className="rounded-2xl border border-slate-900/12 dark:border-white/12 bg-[#0A0C12] aspect-[16/10] cursor-pointer group"
           >
@@ -450,20 +467,14 @@ export function ProjectsSection() {
         </div>
       </div>
 
-      {/* Auto-scrolling horizontal carousel (drag left/right or click to stop; page wheel always scrolls vertically) */}
+      {/* Auto-scrolling horizontal carousel (hold left-click to pause or drag left/right; release to resume) */}
       <div
         ref={viewportRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={endPointerDrag}
         onPointerCancel={endPointerDrag}
-        className={`relative w-full overflow-hidden select-none touch-pan-y ${
-          projects.length > 1
-            ? isDraggingUI
-              ? 'cursor-grabbing'
-              : 'cursor-grab'
-            : ''
-        }`}
+        className="relative w-full overflow-hidden select-none touch-pan-y"
       >
         <div
           ref={trackRef}
@@ -479,16 +490,6 @@ export function ProjectsSection() {
           )}
         </div>
       </div>
-
-      {/* Subtle hint below carousel */}
-      {projects.length > 1 && (
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 mt-8 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-[#6D768A]">
-          <span>Click to {isPaused ? 'resume' : 'pause'} · Drag left or right to browse</span>
-          <span className="tabular-nums hidden sm:inline">
-            {isPaused ? 'Auto-scroll stopped' : 'Auto-scrolling'}
-          </span>
-        </div>
-      )}
 
       {/* Fullscreen Case Study Modal */}
       <AnimatePresence>

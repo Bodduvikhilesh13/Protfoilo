@@ -120,8 +120,11 @@
   body.custom-cursor-active,
   body.custom-cursor-active a,
   body.custom-cursor-active button,
-  body.custom-cursor-active [data-cursor] {
-    cursor: none;
+  body.custom-cursor-active [data-cursor],
+  body.custom-cursor-active .cursor-pointer,
+  body.custom-cursor-active .cursor-grab,
+  body.custom-cursor-active .cursor-grabbing {
+    cursor: none !important;
   }
 }
 

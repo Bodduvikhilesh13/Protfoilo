@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
   const [hoveringInteractive, setHoveringInteractive] = useState(false);
-  const [cursorLabel, setCursorLabel] = useState('');
   const [visible, setVisible] = useState(false);
 
   const rawX = useMotionValue(-100);
@@ -31,15 +30,9 @@ export function CustomCursor() {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      const labelHost = target.closest('[data-cursor]') as HTMLElement | null;
-      if (labelHost?.dataset.cursor) {
-        setCursorLabel(labelHost.dataset.cursor);
-        setHoveringInteractive(true);
-        return;
-      }
-
-      setCursorLabel('');
-      const interactive = target.closest('a, button, input, textarea, select, [role="button"]');
+      const interactive = target.closest(
+        'a, button, input, textarea, select, [role="button"], [data-cursor]'
+      );
       setHoveringInteractive(Boolean(interactive));
     };
 
@@ -60,12 +53,11 @@ export function CustomCursor() {
 
   if (!enabled) return null;
 
-  const hasLabel = Boolean(cursorLabel);
-  const ringSize = hasLabel ? 84 : hoveringInteractive ? 48 : 30;
+  const ringSize = 30;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[110] hidden md:block">
-      {/* Outer magnetic ring */}
+      {/* Outer ring (constant size) */}
       <motion.div
         style={{ x: ringX, y: ringY }}
         animate={{
@@ -74,33 +66,22 @@ export function CustomCursor() {
           marginLeft: -ringSize / 2,
           marginTop: -ringSize / 2,
           opacity: visible ? 1 : 0,
-          backgroundColor: hasLabel
-            ? 'rgba(59, 130, 246, 0.94)'
-            : hoveringInteractive
-              ? 'rgba(59, 130, 246, 0.12)'
-              : 'rgba(255, 255, 255, 0)',
-          borderColor: hasLabel
-            ? 'rgba(147, 197, 253, 0.9)'
-            : hoveringInteractive
-              ? 'rgba(59, 130, 246, 0.7)'
-              : 'rgba(148, 163, 184, 0.55)',
+          backgroundColor: hoveringInteractive
+            ? 'rgba(59, 130, 246, 0.08)'
+            : 'rgba(255, 255, 255, 0)',
+          borderColor: hoveringInteractive
+            ? 'rgba(59, 130, 246, 0.72)'
+            : 'rgba(148, 163, 184, 0.55)',
         }}
-        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed top-0 left-0 rounded-full border flex items-center justify-center"
-      >
-        {hasLabel && (
-          <span className="font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-white">
-            {cursorLabel}
-          </span>
-        )}
-      </motion.div>
+        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+        className="fixed top-0 left-0 rounded-full border"
+      />
 
-      {/* Center crisp dot */}
+      {/* Center crisp dot (constant size) */}
       <motion.div
         style={{ x: dotX, y: dotY }}
         animate={{
-          opacity: visible && !hasLabel ? 1 : 0,
-          scale: hoveringInteractive ? 0.6 : 1,
+          opacity: visible ? 1 : 0,
         }}
         transition={{ duration: 0.12 }}
         className="fixed top-0 left-0 w-1.5 h-1.5 -ml-[3px] -mt-[3px] rounded-full bg-[#2563EB] dark:bg-white"
